@@ -2,6 +2,10 @@
 
 <!-- impeccable:product-schema 1 -->
 
+Note: the panel still shows a planner per project and a babysitter per lane. Tenport replaced
+both with the lane on 2026-12-07, so the panel's model is older than Tenport's. This file still
+describes the panel as it is; the panel has not followed Tenport yet.
+
 ## Platform
 
 web
@@ -11,9 +15,9 @@ web
 - Front end: SvelteKit as a static build with Svelte 5, in `web/`. A trial built the same
   screens in React and in Svelte: both worked the same with mouse and touch, and the Svelte
   build used less browser memory. The panel has no drag and drop: the planner changes the lanes.
-- Server: Rust, a separate application with its own build and deploy. Front end and server talk
-  only through the server's API. Until the server is written, the TypeScript server of tenbox
-  keeps its current jobs (events, run credentials, cluster watches).
+- Server: Tenport, a separate Rust application with its own repository, build and deploy. Front
+  end and server talk only through the server's API. Today the panel does not talk to Tenport:
+  it runs on sample data in the browser.
 
 ## Users
 
@@ -43,15 +47,16 @@ reads the same server, so the panel shows what the agents actually do.
 
 - Access at first: only the owner, over a private Tailscale network (tailnet), like the
   cluster's Grafana. A login of tenbox comes later.
-- The tracker is ClickUp for now. The server learns about tracker changes from a ClickUp
-  webhook, reached through one public path that opens only that webhook; each call is checked
-  with ClickUp's signature.
+- The tracker of a project is ClickUp or GitHub Issues. Tenport writes the tasks and their
+  status in the tracker. It learns about pull requests, CI and closed issues from GitHub
+  webhooks. A ClickUp webhook is only proposed for later.
 - A task goes through steps such as plan, plan approval, build, draft PR, proof, merge, done.
   The steps differ per project: one project has a real eval step that runs only on the owner's
   computer, another has none.
 - The chat with a babysitter or the planner happens in the Claude app (Remote Control). The panel
   only links to it: the owner opens it, answers, and comes back.
-- Tasks run as Jobs on the tenyard cluster through the tenbox CLI.
+- Tasks run as Jobs on the tenyard cluster. The tenbox CLI asks Tenport for a run, and Tenport
+  starts the Job.
 
 ## Capabilities and Constraints
 
@@ -85,8 +90,8 @@ reads the same server, so the panel shows what the agents actually do.
 
 ## Brand Commitments
 
-The product family is named tenbox (the CLI), tenyard (the cluster runtime) and tenface (this
-panel). The interface copy is English.
+The product family is named tenbox (the CLI), tenyard (the cluster runtime), tenport (the
+server) and tenface (this panel). The interface copy is English.
 
 ## Evidence on Hand
 
